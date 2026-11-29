@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VpnSavash - انتخاب پلن</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: sans-serif;
+      background: #090512;
+      color: #f5f3ff;
+      padding: 20px;
+    }
+    .wrap { max-width: 440px; margin: 0 auto; }
+    h1 { font-size: 20px; margin: 0 0 6px; color: #c4b5fd; }
+    .sub { font-size: 13px; color: #a78bfa; margin-bottom: 18px; }
+    .card {
+      background: #140c24;
+      border: 1px solid #3b1f7a;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .title { font-size: 16px; font-weight: bold; margin-bottom: 6px; }
+    .desc { font-size: 13px; color: #ddd6fe; margin-bottom: 12px; }
+    .btn {
+      display: block;
+      text-align: center;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #7c3aed, #a855f7);
+      color: #fff;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>VpnSavash</h1>
+    <div class="sub">پلن دلخواه را انتخاب کنید تا پیام سفارش در پی‌وی آماده شود</div>
+    <div class="card">
+      <div class="title">پلن ۱ ماهه — ۵۰ گیگ</div>
+      <div class="desc">مناسب استفاده روزمره و چند دستگاه</div>
+      <a class="btn" data-plan="پلن ۱ ماهه - ۵۰ گیگ" href="#">سفارش در پی‌وی</a>
+    </div>
+
+    <div class="card">
+      <div class="title">پلن ۱ ماهه — ۱۰۰ گیگ</div>
+      <div class="desc">مناسب استریم، بازی و مصرف بالاتر</div>
+      <a class="btn" data-plan="پلن ۱ ماهه - ۱۰۰ گیگ" href="#">سفارش در پی‌وی</a>
+    </div>
+  </div>
+
+  <script>
+    const tgUsername = "savash_ad";
+    document.querySelectorAll(".btn[data-plan]").forEach((btn) => {
+      const planName = btn.getAttribute("data-plan");
+      const msg = `سلام، قصد سفارش ${planName} را دارم.`;
+      btn.href = `https://t.me/${tgUsername}?text=${encodeURIComponent(msg)}`;
+    });
+  </script>
+</body>
+</html>
