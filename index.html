@@ -1,181 +1,102 @@
-      <button class="cat-btn" onclick="toggleCat('cat2m', 'arr2m')">
-        <span>🔥 سرورهای دو ماهه</span>
-        <span id="arr2m">▼</span>
-      </button>
-      <div id="cat2m" class="cat-list hidden">
-        <div class="plan-item">
-          <div class="plan-row"><span class="plan-name">دوماهه ۳۰ گیگابایت</span><span class="plan-price">۳۰۰,۰۰۰ تومان</span></div>
-          <button class="btn" onclick="buyPlan('دوماهه ۳۰ گیگابایت', '300,000 تومان')">سفارش و ثبت در کارت</button>
-        </div>
-        <div class="plan-item">
-          <div class="plan-row"><span class="plan-name">دوماهه ۴۰ گیگابایت</span><span class="plan-price">۴۵۰,۰۰۰ تومان</span></div>
-          <button class="btn" onclick="buyPlan('دوماهه ۴۰ گیگابایت', '450,000 تومان')">سفارش و ثبت در کارت</button>
-        </div>
-        <div class="plan-item">
-          <div class="plan-row"><span class="plan-name">دوماهه ۵۰ گیگابایت</span><span class="plan-price">۵۵۰,۰۰۰ تومان</span></div>
-          <button class="btn" onclick="buyPlan('دوماهه ۵۰ گیگابایت', '550,000 تومان')">سفارش و ثبت در کارت</button>
-        </div>
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>VpnSavash</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Tahoma,sans-serif}
+body{background:#090512;color:#f5f3ff;padding:16px;min-height:100vh}
+.wrap{max-width:440px;margin:0 auto}
+.header{text-align:center;margin-bottom:18px}
+.header h1{font-size:22px;color:#c084fc;text-shadow:0 0 12px rgba(192,132,252,.4)}
+.card{background:#140c24;border:1px solid #3b1f7a;border-radius:16px;padding:16px;margin-bottom:14px}
+input{width:100%;padding:12px;margin:8px 0 12px;border-radius:10px;border:1px solid #4c2899;background:#0d071a;color:#fff;font-size:14px;outline:none}
+.btn{display:block;width:100%;text-align:center;padding:11px;border-radius:10px;background:linear-gradient(90deg,#7c3aed,#a855f7);color:#fff;font-weight:700;font-size:13px;border:none;cursor:pointer}
+.btn-free{background:linear-gradient(90deg,#059669,#10b981)}
+.btn-renew{background:linear-gradient(90deg,#d97706,#f59e0b);padding:9px;font-size:12px}
+.loyalty-card{background:linear-gradient(135deg,#1e1136,#2e1065);border:1px solid #7c3aed}
+.stamps{display:flex;justify-content:space-between;margin:12px 0;gap:6px}
+.stamp{flex:1;height:40px;border-radius:10px;background:#090512;border:1px dashed #6d28d9;display:flex;align-items:center;justify-content:center;font-size:15px;color:#6d28d9}
+.stamp.active{background:#7c3aed;border:1px solid #c084fc;color:#fff;box-shadow:0 0 10px rgba(124,58,237,.6)}
+.user-bar{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#c4b5fd;margin-bottom:14px;background:#140c24;padding:10px 14px;border-radius:12px;border:1px solid #2e1065}
+.cat-btn{width:100%;background:#1a1030;border:1px solid #5b21b6;border-radius:14px;padding:15px 16px;color:#f3e8ff;font-size:15px;font-weight:700;display:flex;justify-content:space-between;align-items:center;cursor:pointer;margin-bottom:10px}
+.cat-list{background:#110a20;border:1px solid #2e1065;border-radius:14px;padding:10px;margin-bottom:14px}
+.plan-item,.srv-box{background:#180e2c;border:1px solid #3b1f7a;border-radius:12px;padding:12px;margin-bottom:10px}
+.plan-item:last-child,.srv-box:last-child{margin-bottom:0}
+.plan-row,.srv-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.plan-name{font-size:14px;font-weight:700;color:#e9d5ff}
+.plan-price{background:#2e1065;color:#d8b4fe;padding:4px 10px;border-radius:8px;font-size:13px;font-weight:700}
+.srv-meta{font-size:11px;color:#a78bfa;margin-bottom:10px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header"><h1>⚡ VpnSavash</h1></div>
+  <div id="registerSection" class="card">
+    <h3 style="font-size:16px;margin-bottom:6px">ساخت حساب کاربری</h3>
+    <p style="font-size:12px;color:#a78bfa;margin-bottom:10px">مشخصات خود را وارد کنید:</p>
+    <input type="text" id="fullName" placeholder="نام و نام خانوادگی">
+    <input type="text" id="userName" placeholder="نام کاربری دلخواه (انگلیسی)">
+    <button class="btn" onclick="registerUser()">ورود و ساخت حساب</button>
+  </div>
+  <div id="shopSection" class="hidden">
+    <div class="user-bar">
+      <span>👤 <strong id="displayName"></strong> (<span id="displayUser"></span>)</span>
+      <span style="color:#10b981">● آنلاین</span>
+    </div>
+    <div class="card loyalty-card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong style="font-size:14px">🎁 کارت وفاداری (۵ خرید = ۱ رایگان)</strong>
+        <span id="stampCount" style="font-size:13px;color:#c084fc">0 / 5</span>
       </div>
-
-      <button class="cat-btn" onclick="toggleCat('catUnl', 'arrUnl')">
-        <span>♾️ سرورهای نامحدود یک ماهه</span>
-        <span id="arrUnl">▼</span>
-      </button>
-      <div id="catUnl" class="cat-list hidden">
-        <div class="plan-item">
-          <div class="plan-row"><span class="plan-name">یکماهه تک کاربر (نامحدود)</span><span class="plan-price">۳۹۰,۰۰۰ تومان</span></div>
-          <button class="btn" onclick="buyPlan('یکماهه تک کاربر نامحدود', '390,000 تومان')">سفارش و ثبت در کارت</button>
-        </div>
-        <div class="plan-item">
-          <div class="plan-row"><span class="plan-name">یکماهه دو کاربر (نامحدود)</span><span class="plan-price">۵۵۰,۰۰۰ تومان</span></div>
-          <button class="btn" onclick="buyPlan('یکماهه دو کاربر نامحدود', '550,000 تومان')">سفارش و ثبت در کارت</button>
-        </div>
-      </div>
+      <div class="stamps"><div class="stamp">1</div><div class="stamp">2</div><div class="stamp">3</div><div class="stamp">4</div><div class="stamp">5</div></div>
+      <p id="loyaltyHint" style="font-size:12px;color:#c4b5fd">با هر خرید یا تمدید یک مهر ثبت می‌شود.</p>
+      <button id="claimFreeBtn" class="btn btn-free hidden" style="margin-top:10px" onclick="claimFreeServer()">🎉 دریافت سرور رایگان هدیه</button>
+    </div>
+    <button class="cat-btn" onclick="toggleCat('myServicesList','arrMySrv')"><span>🛒 سرورهای خریداری‌شده من (<span id="srvCount">0</span>)</span><span id="arrMySrv">▼</span></button>
+    <div id="myServicesList" class="cat-list hidden">
+      <p id="noSrvMsg" style="font-size:12px;color:#a78bfa;text-align:center;padding:8px">هنوز سروری خریداری نکرده‌اید.</p>
+      <div id="servicesContainer"></div>
+    </div>
+    <button class="cat-btn" onclick="toggleCat('cat1m','arr1m')"><span>🚀 سرورهای یک ماهه</span><span id="arr1m">▼</span></button>
+    <div id="cat1m" class="cat-list hidden">
+      <div class="plan-item"><div class="plan-row"><span class="plan-name">یکماهه ۱۰ گیگابایت</span><span class="plan-price">۱۰۰,۰۰۰ تومان</span></div><button class="btn" onclick="buyPlan('یکماهه ۱۰ گیگابایت','100,000 تومان')">سفارش و ثبت در کارت</button></div>
+      <div class="plan-item"><div class="plan-row"><span class="plan-name">یکماهه ۲۰ گیگابایت</span><span class="plan-price">۱۹۰,۰۰۰ تومان</span></div><button class="btn" onclick="buyPlan('یکماهه ۲۰ گیگابایت','190,000 تومان')">سفارش و ثبت در کارت</button></div>
+      <div class="plan-item"><div class="plan-row"><span class="plan-name">یکماهه ۳۰ گیگابایت</span><span class="plan-price">۲۷۰,۰۰۰ تومان</span></div><button class="btn" onclick="buyPlan('یکماهه ۳۰ گیگابایت','270,000 تومان')">سفارش و ثبت در کارت</button></div>
+      <div class="plan-item"><div class="plan-row"><span class="plan-name">یکماهه ۴۰ گیگابایت</span><span class="plan-price">۳۵۰,۰۰۰ تومان</span></div><button class="btn" onclick="buyPlan('یکماهه ۴۰ گیگابایت','350,000 تومان')">سفارش و ثبت در کارت</button></div>
+    </div>
+    <button class="cat-btn" onclick="toggleCat('cat2m','arr2m')"><span>🔥 سرورهای دو ماهه</span><span id="arr2m">▼</span></button>
+    <div id="cat2m" class="cat-list hidden">
+      <div class="plan-item"><div class="plan-row"><span class="plan-name">دوماهه ۳۰ گیگابایت</span><span class="plan-price">۳۰۰,۰۰۰ تومان</span></div><button class="btn" onclick="buyPlan('دوماهه ۳۰ گیگابایت','300,000 تومان')">سفارش و ثبت در کارت</button></div>
+      <div class="plan-item"><div class="plan-row"><span class="plan-name">دوماهه ۴۰ گیگابایت</span><span class="plan-price">۴۵۰,۰۰۰ تومان</span></div><button class="btn" onclick="buyPlan('دوماهه ۴۰ گیگابایت','450,000 تومان')">سفارش و ثبت در کارت</button></div>
+      <div class="plan-item"><div class="plan-row"><span class="plan-name">دوماهه ۵۰ گیگابایت</span><span class="plan-price">۵۵۰,۰۰۰ تومان</span></div><button class="btn" onclick="buyPlan('دوماهه ۵۰ گیگابایت','550,000 تومان')">سفارش و ثبت در کارت</button></div>
+    </div>
+    <button class="cat-btn" onclick="toggleCat('catUnl','arrUnl')"><span>♾️ سرورهای نامحدود یک ماهه</span><span id="arrUnl">▼</span></button>
+    <div id="catUnl" class="cat-list hidden">
+      <div class="plan-item"><div class="plan-row"><span class="plan-name">یکماهه تک کاربر (نامحدود)</span><span class="plan-price">۳۹۰,۰۰۰ تومان</span></div><button class="btn" onclick="buyPlan('یکماهه تک کاربر نامحدود','390,000 تومان')">سفارش و ثبت در کارت</button></div>
+      <div class="plan-item"><div class="plan-row"><span class="plan-name">یکماهه دو کاربر (نامحدود)</span><span class="plan-price">۵۵۰,۰۰۰ تومان</span></div><button class="btn" onclick="buyPlan('یکماهه دو کاربر نامحدود','550,000 تومان')">سفارش و ثبت در کارت</button></div>
     </div>
   </div>
-
-  <script>
-    const tg = window.Telegram.WebApp;
-    tg.expand();
-
-    const adminUsername = "savash_ad";
-    let userData = JSON.parse(localStorage.getItem("vpnsavash_user")) || null;
-
-    if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-      const u = tg.initDataUnsafe.user;
-      document.getElementById("fullName").value = (u.first_name || "") + " " + (u.last_name || "");
-      if (u.username) document.getElementById("userName").value = u.username;
-    }
-
-    function toggleCat(listId, arrowId) {
-      const el = document.getElementById(listId);
-      const arr = document.getElementById(arrowId);
-      const isHidden = el.classList.contains("hidden");
-      el.classList.toggle("hidden");
-      arr.innerText = isHidden ? "▲" : "▼";
-    }
-
-    function initApp() {
-      if (userData) {
-        if (!userData.services) userData.services = [];
-        document.getElementById("registerSection").classList.add("hidden");
-        document.getElementById("shopSection").classList.remove("hidden");
-        document.getElementById("displayName").innerText = userData.name;
-        document.getElementById("displayUser").innerText = "@" + userData.username;
-        updateStampsUI();
-        renderServices();
-      }
-    }
-
-    function registerUser() {
-      const name = document.getElementById("fullName").value.trim();
-      const username = document.getElementById("userName").value.trim().replace("@", "");
-      if (!name || !username) { alert("لطفاً نام و نام کاربری را وارد کنید."); return; }
-      userData = { name, username, purchases: 0, services: [] };
-      localStorage.setItem("vpnsavash_user", JSON.stringify(userData));
-      initApp();
-    }
-
-    function addLoyaltyStamp() {
-      if (userData.purchases < 5) {
-        userData.purchases += 1;
-      }
-    }
-
-    function updateStampsUI() {
-      const count = userData.purchases;
-      document.getElementById("stampCount").innerText = `${count} / 5`;
-      document.querySelectorAll(".stamp").forEach((el, idx) => {
-        if (idx < count) { el.classList.add("active"); el.innerText = "✓"; }
-        else { el.classList.remove("active"); el.innerText = idx + 1; }
-      });
-      const freeBtn = document.getElementById("claimFreeBtn");
-      const hint = document.getElementById("loyaltyHint");
-      if (count >= 5) {
-        freeBtn.classList.remove("hidden");
-        hint.innerText = "تبریک! کارت شما تکمیل شد. هم‌اکنون سرور رایگان خود را دریافت کنید.";
-      } else {
-        freeBtn.classList.add("hidden");
-        hint.innerText = `${5 - count} خرید یا تمدید دیگر تا دریافت یک سرور رایگان!`;
-      }
-    }
-
-    function renderServices() {
-      const list = userData.services || [];
-      document.getElementById("srvCount").innerText = list.length;
-      const container = document.getElementById("servicesContainer");
-      const noMsg = document.getElementById("noSrvMsg");
-      container.innerHTML = "";
-      if (list.length === 0) {
-        noMsg.classList.remove("hidden");
-        return;
-      }
-      noMsg.classList.add("hidden");
-      list.forEach((srv, index) => {
-        const div = document.createElement("div");
-        div.className = "srv-box";
-        div.innerHTML = `
-          <div class="srv-top">
-            <strong style="color:#e9d5ff;">🔹 ${srv.plan}</strong>
-            <span style="color:#fbbf24; font-size:11px;">تمدید: ${srv.renewals || 0} بار</span>
-          </div>
-          <div class="srv-meta">📅 تاریخ ثبت: ${srv.date} | 💰 ${srv.price}</div>
-          <button class="btn btn-renew" onclick="renewService(${index})">🔄 تمدید این سرور (+۱ مهر وفاداری)</button>
-        `;
-        container.appendChild(div);
-      });
-    }
-
-    function openAdminChat(msg) {
-      const url = `https://t.me/${adminUsername}?text=${encodeURIComponent(msg)}`;
-      if (tg && tg.openTelegramLink && tg.initData) {
-        tg.openTelegramLink(url);
-      } else {
-        window.open(url, "_blank");
-      }
-    }
-
-    function buyPlan(planName, price) {
-      addLoyaltyStamp();
-      const today = new Date().toLocaleDateString("fa-IR");
-      userData.services.unshift({
-        id: Date.now(),
-        plan: planName,
-        price: price,
-        date: today,
-        renewals: 0
-      });
-      localStorage.setItem("vpnsavash_user", JSON.stringify(userData));
-      updateStampsUI();
-      renderServices();
-
-      const msg = `سلام، درخواست خرید سرویس جدید دارم:\n👤 نام: ${userData.name}\n🆔 یوزرنیم: @${userData.username}\n📦 پلن: ${planName}\n💰 مبلغ: ${price}\n🎁 وضعیت کارت وفاداری: ${userData.purchases}/5`;
-      openAdminChat(msg);
-    }
-
-    function renewService(index) {
-      const srv = userData.services[index];
-      if (!srv) return;
-      addLoyaltyStamp();
-      srv.renewals = (srv.renewals || 0) + 1;
-      srv.date = new Date().toLocaleDateString("fa-IR");
-      localStorage.setItem("vpnsavash_user", JSON.stringify(userData));
-      updateStampsUI();
-      renderServices();
-
-      const msg = `سلام، درخواست تمدید سرویس قبلی را دارم 🔄:\n👤 نام: ${userData.name}\n🆔 یوزرنیم: @${userData.username}\n📦 سرویس: ${srv.plan}\n💰 مبلغ تمدید: ${srv.price}\n🔢 دفعات تمدید: ${srv.renewals}\n🎁 وضعیت کارت وفاداری: ${userData.purchases}/5`;
-      openAdminChat(msg);
-    }
-
-    function claimFreeServer() {
-      const msg = `سلام! کارت وفاداری ۵ خرید من تکمیل شد 🎉\nدرخواست دریافت ۱ سرور رایگان هدیه دارم:\n👤 نام: ${userData.name}\n🆔 یوزرنیم: @${userData.username}`;
-      userData.purchases = 0;
-      localStorage.setItem("vpnsavash_user", JSON.stringify(userData));
-      updateStampsUI();
-      openAdminChat(msg);
-    }
-
-    initApp();
-  </script>
+</div>
+<script>
+const tg=window.Telegram.WebApp;tg.expand();
+const adminUsername="savash_ad";
+let userData=JSON.parse(localStorage.getItem("vpnsavash_user"))||null;
+if(tg.initDataUnsafe&&tg.initDataUnsafe.user){const u=tg.initDataUnsafe.user;document.getElementById("fullName").value=(u.first_name||"")+" "+(u.last_name||"");if(u.username)document.getElementById("userName").value=u.username}
+function toggleCat(l,a){const e=document.getElementById(l),r=document.getElementById(a),h=e.classList.contains("hidden");e.classList.toggle("hidden");r.innerText=h?"▲":"▼"}
+function initApp(){if(userData){if(!userData.services)userData.services=[];document.getElementById("registerSection").classList.add("hidden");document.getElementById("shopSection").classList.remove("hidden");document.getElementById("displayName").innerText=userData.name;document.getElementById("displayUser").innerText="@"+userData.username;updateStampsUI();renderServices()}}
+function registerUser(){const n=document.getElementById("fullName").value.trim(),u=document.getElementById("userName").value.trim().replace("@","");if(!n||!u){alert("لطفاً نام و نام کاربری را وارد کنید.");return}userData={name:n,username:u,purchases:0,services:[]};localStorage.setItem("vpnsavash_user",JSON.stringify(userData));initApp()}
+function addStamp(){if(userData.purchases<5)userData.purchases+=1}
+function updateStampsUI(){const c=userData.purchases;document.getElementById("stampCount").innerText=`${c} / 5`;document.querySelectorAll(".stamp").forEach((e,i)=>{if(i<c){e.classList.add("active");e.innerText="✓"}else{e.classList.remove("active");e.innerText=i+1}});const b=document.getElementById("claimFreeBtn"),h=document.getElementById("loyaltyHint");if(c>=5){b.classList.remove("hidden");h.innerText="تبریک! کارت شما تکمیل شد. سرور رایگان خود را دریافت کنید."}else{b.classList.add("hidden");h.innerText=`${5-c} خرید یا تمدید دیگر تا دریافت یک سرور رایگان!`}}
+function renderServices(){const l=userData.services||[];document.getElementById("srvCount").innerText=l.length;const c=document.getElementById("servicesContainer"),m=document.getElementById("noSrvMsg");c.innerHTML="";if(l.length===0){m.classList.remove("hidden");return}m.classList.add("hidden");l.forEach((s,i)=>{const d=document.createElement("div");d.className="srv-box";d.innerHTML=`<div class="srv-top"><strong style="color:#e9d5ff;font-size:13px">🔹 ${s.plan}</strong><span style="color:#fbbf24;font-size:11px">تمدید: ${s.renewals||0} بار</span></div><div class="srv-meta">📅 تاریخ: ${s.date} | 💰 ${s.price}</div><button class="btn btn-renew" onclick="renewService(${i})">🔄 تمدید این سرور (+۱ مهر وفاداری)</button>`;c.appendChild(d)})}
+function openChat(m){const u=`https://t.me/${adminUsername}?text=${encodeURIComponent(m)}`;if(tg&&tg.openTelegramLink&&tg.initData)tg.openTelegramLink(u);else window.open(u,"_blank")}
+function buyPlan(p,pr){addStamp();userData.services.unshift({id:Date.now(),plan:p,price:pr,date:new Date().toLocaleDateString("fa-IR"),renewals:0});localStorage.setItem("vpnsavash_user",JSON.stringify(userData));updateStampsUI();renderServices();openChat(`سلام، درخواست خرید سرویس جدید دارم:\n👤 نام: ${userData.name}\n🆔 یوزرنیم: @${userData.username}\n📦 پلن: ${p}\n💰 مبلغ: ${pr}\n🎁 کارت وفاداری: ${userData.purchases}/5`)}
+function renewService(i){const s=userData.services[i];if(!s)return;addStamp();s.renewals=(s.renewals||0)+1;s.date=new Date().toLocaleDateString("fa-IR");localStorage.setItem("vpnsavash_user",JSON.stringify(userData));updateStampsUI();renderServices();openChat(`سلام، درخواست تمدید سرویس قبلی را دارم 🔄:\n👤 نام: ${userData.name}\n🆔 یوزرنیم: @${userData.username}\n📦 سرویس: ${s.plan}\n💰 مبلغ تمدید: ${s.price}\n🔢 دفعات تمدید: ${s.renewals}\n🎁 کارت وفاداری: ${userData.purchases}/5`)}
+function claimFreeServer(){const m=`سلام! کارت وفاداری ۵ خرید من تکمیل شد 🎉\nدرخواست دریافت ۱ سرور رایگان هدیه دارم:\n👤 نام: ${userData.name}\n🆔 یوزرنیم: @${userData.username}`;userData.purchases=0;localStorage.setItem("vpnsavash_user",JSON.stringify(userData));updateStampsUI();openChat(m)}
+initApp();
+</script>
 </body>
 </html>
