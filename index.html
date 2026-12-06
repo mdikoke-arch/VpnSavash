@@ -1,67 +1,180 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VpnSavash - انتخاب پلن</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>VpnSavash - پنل اختصاصی</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: sans-serif;
-      background: #090512;
-      color: #f5f3ff;
-      padding: 20px;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, sans-serif; }
+    body { background: #090512; color: #f5f3ff; padding: 16px; min-height: 100vh; }
     .wrap { max-width: 440px; margin: 0 auto; }
-    h1 { font-size: 20px; margin: 0 0 6px; color: #c4b5fd; }
-    .sub { font-size: 13px; color: #a78bfa; margin-bottom: 18px; }
-    .card {
-      background: #140c24;
-      border: 1px solid #3b1f7a;
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-    .title { font-size: 16px; font-weight: bold; margin-bottom: 6px; }
-    .desc { font-size: 13px; color: #ddd6fe; margin-bottom: 12px; }
-    .btn {
-      display: block;
-      text-align: center;
-      padding: 11px 14px;
-      border-radius: 10px;
-      background: linear-gradient(90deg, #7c3aed, #a855f7);
-      color: #fff;
-      text-decoration: none;
-      font-weight: bold;
-      font-size: 14px;
-    }
+    .header { text-align: center; margin-bottom: 20px; }
+    .header h1 { font-size: 22px; color: #c084fc; text-shadow: 0 0 12px rgba(192,132,252,0.4); }
+    .card { background: #140c24; border: 1px solid #3b1f7a; border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+    input { width: 100%; padding: 12px; margin-top: 8px; margin-bottom: 12px; border-radius: 10px; border: 1px solid #4c2899; background: #0d071a; color: #fff; font-size: 14px; outline: none; }
+    input:focus { border-color: #a855f7; }
+    .btn { display: block; width: 100%; text-align: center; padding: 12px; border-radius: 12px; background: linear-gradient(90deg, #7c3aed, #a855f7); color: #fff; font-weight: bold; font-size: 14px; border: none; cursor: pointer; text-decoration: none; }
+    .btn:active { transform: scale(0.98); }
+    .btn-free { background: linear-gradient(90deg, #059669, #10b981); }
+    .loyalty-card { background: linear-gradient(135deg, #1e1136, #2e1065); border: 1px solid #7c3aed; }
+    .stamps { display: flex; justify-content: space-between; margin: 14px 0; gap: 6px; }
+    .stamp { flex: 1; height: 42px; border-radius: 10px; background: #090512; border: 1px dashed #6d28d9; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #6d28d9; }
+    .stamp.active { background: #7c3aed; border: 1px solid #c084fc; color: #fff; box-shadow: 0 0 10px rgba(124,58,237,0.6); }
+    .plan-title { font-size: 16px; font-weight: bold; color: #e9d5ff; }
+    .plan-desc { font-size: 12px; color: #a78bfa; margin: 6px 0 12px; line-height: 1.5; }
+    .price-tag { display: inline-block; background: #2e1065; color: #d8b4fe; padding: 4px 10px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; }
+    .user-bar { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #c4b5fd; margin-bottom: 14px; background: #140c24; padding: 10px 14px; border-radius: 12px; border: 1px solid #2e1065; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>VpnSavash</h1>
-    <div class="sub">پلن دلخواه را انتخاب کنید تا پیام سفارش در پی‌وی آماده شود</div>
-    <div class="card">
-      <div class="title">پلن ۱ ماهه — ۵۰ گیگ</div>
-      <div class="desc">مناسب استفاده روزمره و چند دستگاه</div>
-      <a class="btn" data-plan="پلن ۱ ماهه - ۵۰ گیگ" href="#">سفارش در پی‌وی</a>
+    <div class="header">
+      <h1>⚡ VpnSavash</h1>
     </div>
 
-    <div class="card">
-      <div class="title">پلن ۱ ماهه — ۱۰۰ گیگ</div>
-      <div class="desc">مناسب استریم، بازی و مصرف بالاتر</div>
-      <a class="btn" data-plan="پلن ۱ ماهه - ۱۰۰ گیگ" href="#">سفارش در پی‌وی</a>
+    <!-- بخش ثبت‌نام / ورود -->
+    <div id="registerSection" class="card">
+      <h3 style="font-size:16px; margin-bottom:6px;">ساخت حساب کاربری</h3>
+      <p style="font-size:12px; color:#a78bfa; margin-bottom:10px;">برای مشاهده تعرفه‌ها و دریافت کارت وفاداری، مشخصات خود را وارد کنید:</p>
+      <input type="text" id="fullName" placeholder="نام و نام خانوادگی">
+      <input type="text" id="userName" placeholder="نام کاربری دلخواه (انگلیسی)">
+      <button class="btn" onclick="registerUser()">ورود و ساخت حساب</button>
+    </div>
+
+    <!-- بخش اصلی فروشگاه -->
+    <div id="shopSection" class="hidden">
+      <div class="user-bar">
+        <span>👤 <strong id="displayName"></strong> (<span id="displayUser"></span>)</span>
+        <span style="color:#10b981;">● آنلاین</span>
+      </div>
+
+      <!-- کارت وفاداری ۵ خرید -->
+      <div class="card loyalty-card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-size:15px;">🎁 کارت وفاداری (۵ خرید = ۱ رایگان)</strong>
+          <span id="stampCount" style="font-size:13px; color:#c084fc;">0 / 5</span>
+        </div>
+        <div class="stamps" id="stampsBox">
+          <div class="stamp">1</div>
+          <div class="stamp">2</div>
+          <div class="stamp">3</div>
+          <div class="stamp">4</div>
+          <div class="stamp">5</div>
+        </div>
+        <p id="loyaltyHint" style="font-size:12px; color:#c4b5fd;">با هر خرید یک مهر ثبت می‌شود. پس از ۵ خرید، یک سرور رایگان هدیه بگیرید!</p>
+        <button id="claimFreeBtn" class="btn btn-free hidden" style="margin-top:10px;" onclick="claimFreeServer()">🎉 دریافت سرور رایگان هدیه</button>
+      </div>
+
+      <!-- پلن ۱ -->
+      <div class="card">
+        <div class="plan-title">🚀 پلن ۱ ماهه - ۵۰ گیگابایت</div>
+        <div class="plan-desc">مناسب استفاده روزمره، اینستاگرام و چند دستگاه همزمان (سرور آلمان/ترکیه)</div>
+        <div class="price-tag">💰 ۱۵۰,۰۰۰ تومان</div>
+        <button class="btn" onclick="buyPlan('۱ ماهه - ۵۰ گیگ', '150,000 تومان')">خرید آنی و ثبت در کارت</button>
+      </div>
+
+      <!-- پلن ۲ -->
+      <div class="card">
+        <div class="plan-title">🔥 پلن ۱ ماهه - ۱۰۰ گیگابایت</div>
+        <div class="plan-desc">مناسب استریم، دانلود سنگین و مصرف بالا با سرعت نامحدود</div>
+        <div class="price-tag">💰 ۲۵۰,۰۰۰ تومان</div>
+        <button class="btn" onclick="buyPlan('۱ ماهه - ۱۰۰ گیگ', '250,000 تومان')">خرید آنی و ثبت در کارت</button>
+      </div>
+
+      <!-- پلن ۳ -->
+      <div class="card">
+        <div class="plan-title">🎮 پلن گیمینگ اختصاصی - ۳۰ گیگ</div>
+        <div class="plan-desc">پینگ پایین و بدون پکت‌لاس مخصوص بازی‌های آنلاین (ترکیه/آلمان)</div>
+        <div class="price-tag">💰 ۱۲۰,۰۰۰ تومان</div>
+        <button class="btn" onclick="buyPlan('گیمینگ اختصاصی - ۳۰ گیگ', '120,000 تومان')">خرید آنی و ثبت در کارت</button>
+      </div>
     </div>
   </div>
 
   <script>
-    const tgUsername = "savash_ad";
-    document.querySelectorAll(".btn[data-plan]").forEach((btn) => {
-      const planName = btn.getAttribute("data-plan");
-      const msg = `سلام، قصد سفارش ${planName} را دارم.`;
-      btn.href = `https://t.me/${tgUsername}?text=${encodeURIComponent(msg)}`;
-    });
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+
+    const adminUsername = "savash_ad";
+    let userData = JSON.parse(localStorage.getItem("vpnsavash_user")) || null;
+
+    // پر کردن خودکار نام از تلگرام در صورت وجود
+    if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+      const u = tg.initDataUnsafe.user;
+      document.getElementById("fullName").value = (u.first_name || "") + " " + (u.last_name || "");
+      if (u.username) document.getElementById("userName").value = u.username;
+    }
+
+    function initApp() {
+      if (userData) {
+        document.getElementById("registerSection").classList.add("hidden");
+        document.getElementById("shopSection").classList.remove("hidden");
+        document.getElementById("displayName").innerText = userData.name;
+        document.getElementById("displayUser").innerText = "@" + userData.username;
+        updateStampsUI();
+      }
+    }
+
+    function registerUser() {
+      const name = document.getElementById("fullName").value.trim();
+      const username = document.getElementById("userName").value.trim().replace("@", "");
+      if (!name || !username) {
+        alert("لطفاً نام و نام کاربری را وارد کنید.");
+        return;
+      }
+      userData = { name, username, purchases: 0 };
+      localStorage.setItem("vpnsavash_user", JSON.stringify(userData));
+      initApp();
+    }
+
+    function updateStampsUI() {
+      const count = userData.purchases;
+      document.getElementById("stampCount").innerText = `${count} / 5`;
+      const stamps = document.querySelectorAll(".stamp");
+      stamps.forEach((el, idx) => {
+        if (idx < count) {
+          el.classList.add("active");
+          el.innerText = "✓";
+        } else {
+          el.classList.remove("active");
+          el.innerText = idx + 1;
+        }
+      });
+
+      const freeBtn = document.getElementById("claimFreeBtn");
+      const hint = document.getElementById("loyaltyHint");
+      if (count >= 5) {
+        freeBtn.classList.remove("hidden");
+        hint.innerText = "تبریک! کارت شما تکمیل شد. هم‌اکنون سرور رایگان خود را دریافت کنید.";
+      } else {
+        freeBtn.classList.add("hidden");
+        hint.innerText = `${5 - count} خرید دیگر تا دریافت یک سرور رایگان!`;
+      }
+    }
+
+    function buyPlan(planName, price) {
+      if (userData.purchases < 5) {
+        userData.purchases += 1;
+        localStorage.setItem("vpnsavash_user", JSON.stringify(userData));
+        updateStampsUI();
+      }
+      const msg = `سلام، درخواست خرید سرویس دارم:\n👤 نام: ${userData.name}\n🆔 یوزرنیم: @${userData.username}\n📦 پلن: ${planName}\n💰 مبلغ: ${price}\n🎁 وضعیت کارت وفاداری: ${userData.purchases}/5`;
+      const url = `https://t.me/${adminUsername}?text=${encodeURIComponent(msg)}`;
+      tg.openTelegramLink(url);
+    }
+
+    function claimFreeServer() {
+      const msg = `سلام! کارت وفاداری ۵ خرید من تکمیل شد 🎉\nدرخواست دریافت ۱ سرور رایگان هدیه دارم:\n👤 نام: ${userData.name}\n🆔 یوزرنیم: @${userData.username}`;
+      userData.purchases = 0;
+      localStorage.setItem("vpnsavash_user", JSON.stringify(userData));
+      updateStampsUI();
+      const url = `https://t.me/${adminUsername}?text=${encodeURIComponent(msg)}`;
+      tg.openTelegramLink(url);
+    }
+
+    initApp();
   </script>
 </body>
 </html>
