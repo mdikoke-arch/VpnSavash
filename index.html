@@ -17,6 +17,8 @@ input{width:100%;padding:12px;margin:8px 0 12px;border-radius:10px;border:1px so
 .btn-free{background:linear-gradient(90deg,#059669,#10b981)}
 .btn-renew{background:linear-gradient(90deg,#d97706,#f59e0b);padding:9px;font-size:12px}
 .btn-ch{background:linear-gradient(90deg,#2563eb,#3b82f6);padding:9px;font-size:12px;margin-top:8px}
+.btn-copy{background:#2e1065;border:1px solid #7c3aed;padding:8px;font-size:12px;margin-top:8px}
+.btn-cancel{background:#271a3d;color:#c4b5fd;margin-top:8px}
 .loyalty-card{background:linear-gradient(135deg,#1e1136,#2e1065);border:1px solid #7c3aed}
 .stamps{display:flex;justify-content:space-between;margin:12px 0;gap:6px}
 .stamp{flex:1;height:40px;border-radius:10px;background:#090512;border:1px dashed #6d28d9;display:flex;align-items:center;justify-content:center;font-size:15px;color:#6d28d9}
@@ -32,7 +34,11 @@ input{width:100%;padding:12px;margin:8px 0 12px;border-radius:10px;border:1px so
 .srv-meta{font-size:11px;color:#a78bfa;margin-bottom:10px}
 .sup-row{display:flex;gap:8px;margin-top:14px}
 .sup-btn{flex:1;padding:10px 8px;border-radius:12px;background:#140c24;border:1px solid #4c2899;color:#e9d5ff;font-size:12px;font-weight:700;text-align:center;cursor:pointer}
-.hidden{display:none}
+.modal{position:fixed;inset:0;background:rgba(5,2,12,.88);display:flex;align-items:center;justify-content:center;padding:16px;z-index:99}
+.modal-box{background:#160d29;border:1px solid #8b5cf6;border-radius:18px;padding:18px;width:100%;max-width:390px;box-shadow:0 0 25px rgba(139,92,246,.35)}
+.card-box{background:#0d071a;border:1px dashed #7c3aed;border-radius:12px;padding:12px;text-align:center;margin:12px 0}
+.card-num{font-size:17px;font-weight:700;color:#f3e8ff;letter-spacing:1.5px;direction:ltr;margin-bottom:6px}
+.hidden{display:none!important}
 </style>
 </head>
 <body>
@@ -54,9 +60,7 @@ input{width:100%;padding:12px;margin:8px 0 12px;border-radius:10px;border:1px so
     </div>
 
     <div class="card" style="padding:12px 14px;border-color:#2563eb">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <span style="font-size:13px;font-weight:700;color:#93c5fd">📢 کانال اطلاع‌رسانی و وضعیت سرورها</span>
-      </div>
+      <span style="font-size:13px;font-weight:700;color:#93c5fd">📢 کانال اطلاع‌رسانی و وضعیت سرورها</span>
       <button class="btn btn-ch" onclick="openTgLink('https://t.me/' + channelUsername)">عضویت در کانال اطلاع‌رسانی (@Riechvpn)</button>
     </div>
 
@@ -78,23 +82,23 @@ input{width:100%;padding:12px;margin:8px 0 12px;border-radius:10px;border:1px so
 
     <button class="cat-btn" onclick="toggleCat('cat1m','arr1m')"><span>🚀 سرورهای یک ماهه</span><span id="arr1m">▼</span></button>
     <div id="cat1m" class="cat-list hidden">
-      <div class="plan-item"><div class="plan-row"><span class="plan-name">یکماهه ۱۰ گیگابایت</span><span class="plan-price">۱۰۰,۰۰۰ تومان</span></div><button class="btn" onclick="buyPlan('یکماهه ۱۰ گیگابایت','100,000 تومان')">سفارش و ثبت در کارت</button></div>
-      <div class="plan-item"><div class="plan-row"><span class="plan-name">یکماهه ۲۰ گیگابایت</span><span class="plan-price">۱۹۰,۰۰۰ تومان</span></div><button class="btn" onclick="buyPlan('یکماهه ۲۰ گیگابایت','190,000 تومان')">سفارش و ثبت در کارت</button></div>
-      <div class="plan-item"><div class="plan-row"><span class="plan-name">یکماهه ۳۰ گیگابایت</span><span class="plan-price">۲۷۰,۰۰۰ تومان</span></div><button class="btn" onclick="buyPlan('یکماهه ۳۰ گیگابایت','270,000 تومان')">سفارش و ثبت در کارت</button></div>
-      <div class="plan-item"><div class="plan-row"><span class="plan-name">یکماهه ۴۰ گیگابایت</span><span class="plan-price">۳۵۰,۰۰۰ تومان</span></div><button class="btn" onclick="buyPlan('یکماهه ۴۰ گیگابایت','350,000 تومان')">سفارش و ثبت در کارت</button></div>
+      <div class="plan-item"><div class="plan-row"><span class="plan-name">یکماهه ۱۰ گیگابایت</span><span class="plan-price">۱۰۰,۰۰۰ تومان</span></div><button class="btn" onclick="openPayModal('new','یکماهه ۱۰ گیگابایت','100,000 تومان',-1)">سفارش و پرداخت</button></div>
+      <div class="plan-item"><div class="plan-row"><span class="plan-name">یکماهه ۲۰ گیگابایت</span><span class="plan-price">۱۹۰,۰۰۰ تومان</span></div><button class="btn" onclick="openPayModal('new','یکماهه ۲۰ گیگابایت','190,000 تومان',-1)">سفارش و پرداخت</button></div>
+      <div class="plan-item"><div class="plan-row"><span class="plan-name">یکماهه ۳۰ گیگابایت</span><span class="plan-price">۲۷۰,۰۰۰ تومان</span></div><button class="btn" onclick="openPayModal('new','یکماهه ۳۰ گیگابایت','270,000 تومان',-1)">سفارش و پرداخت</button></div>
+      <div class="plan-item"><div class="plan-row"><span class="plan-name">یکماهه ۴۰ گیگابایت</span><span class="plan-price">۳۵۰,۰۰۰ تومان</span></div><button class="btn" onclick="openPayModal('new','یکماهه ۴۰ گیگابایت','350,000 تومان',-1)">سفارش و پرداخت</button></div>
     </div>
 
     <button class="cat-btn" onclick="toggleCat('cat2m','arr2m')"><span>🔥 سرورهای دو ماهه</span><span id="arr2m">▼</span></button>
     <div id="cat2m" class="cat-list hidden">
-      <div class="plan-item"><div class="plan-row"><span class="plan-name">دوماهه ۳۰ گیگابایت</span><span class="plan-price">۳۰۰,۰۰۰ تومان</span></div><button class="btn" onclick="buyPlan('دوماهه ۳۰ گیگابایت','300,000 تومان')">سفارش و ثبت در کارت</button></div>
-      <div class="plan-item"><div class="plan-row"><span class="plan-name">دوماهه ۴۰ گیگابایت</span><span class="plan-price">۴۵۰,۰۰۰ تومان</span></div><button class="btn" onclick="buyPlan('دوماهه ۴۰ گیگابایت','450,000 تومان')">سفارش و ثبت در کارت</button></div>
-      <div class="plan-item"><div class="plan-row"><span class="plan-name">دوماهه ۵۰ گیگابایت</span><span class="plan-price">۵۵۰,۰۰۰ تومان</span></div><button class="btn" onclick="buyPlan('دوماهه ۵۰ گیگابایت','550,000 تومان')">سفارش و ثبت در کارت</button></div>
+      <div class="plan-item"><div class="plan-row"><span class="plan-name">دوماهه ۳۰ گیگابایت</span><span class="plan-price">۳۰۰,۰۰۰ تومان</span></div><button class="btn" onclick="openPayModal('new','دوماهه ۳۰ گیگابایت','300,000 تومان',-1)">سفارش و پرداخت</button></div>
+      <div class="plan-item"><div class="plan-row"><span class="plan-name">دوماهه ۴۰ گیگابایت</span><span class="plan-price">۴۵۰,۰۰۰ تومان</span></div><button class="btn" onclick="openPayModal('new','دوماهه ۴۰ گیگابایت','450,000 تومان',-1)">سفارش و پرداخت</button></div>
+      <div class="plan-item"><div class="plan-row"><span class="plan-name">دوماهه ۵۰ گیگابایت</span><span class="plan-price">۵۵۰,۰۰۰ تومان</span></div><button class="btn" onclick="openPayModal('new','دوماهه ۵۰ گیگابایت','550,000 تومان',-1)">سفارش و پرداخت</button></div>
     </div>
 
     <button class="cat-btn" onclick="toggleCat('catUnl','arrUnl')"><span>♾️ سرورهای نامحدود یک ماهه</span><span id="arrUnl">▼</span></button>
     <div id="catUnl" class="cat-list hidden">
-      <div class="plan-item"><div class="plan-row"><span class="plan-name">یکماهه تک کاربر (نامحدود)</span><span class="plan-price">۳۹۰,۰۰۰ تومان</span></div><button class="btn" onclick="buyPlan('یکماهه تک کاربر نامحدود','390,000 تومان')">سفارش و ثبت در کارت</button></div>
-      <div class="plan-item"><div class="plan-row"><span class="plan-name">یکماهه دو کاربر (نامحدود)</span><span class="plan-price">۵۵۰,۰۰۰ تومان</span></div><button class="btn" onclick="buyPlan('یکماهه دو کاربر نامحدود','550,000 تومان')">سفارش و ثبت در کارت</button></div>
+      <div class="plan-item"><div class="plan-row"><span class="plan-name">یکماهه تک کاربر (نامحدود)</span><span class="plan-price">۳۹۰,۰۰۰ تومان</span></div><button class="btn" onclick="openPayModal('new','یکماهه تک کاربر نامحدود','390,000 تومان',-1)">سفارش و پرداخت</button></div>
+      <div class="plan-item"><div class="plan-row"><span class="plan-name">یکماهه دو کاربر (نامحدود)</span><span class="plan-price">۵۵۰,۰۰۰ تومان</span></div><button class="btn" onclick="openPayModal('new','یکماهه دو کاربر نامحدود','550,000 تومان',-1)">سفارش و پرداخت</button></div>
     </div>
 
     <div class="sup-row">
@@ -104,12 +108,36 @@ input{width:100%;padding:12px;margin:8px 0 12px;border-radius:10px;border:1px so
   </div>
 </div>
 
+<!-- پنجره پرداخت کارت‌به‌کارت -->
+<div id="payModal" class="modal hidden">
+  <div class="modal-box">
+    <h3 style="font-size:16px;color:#c084fc;margin-bottom:8px;text-align:center">💳 پرداخت کارت‌به‌کارت</h3>
+    <div style="font-size:13px;color:#e9d5ff;margin-bottom:4px">📦 پلن: <strong id="mPlan"></strong></div>
+    <div style="font-size:13px;color:#fbbf24;margin-bottom:8px">💰 مبلغ قابل واریز: <strong id="mPrice"></strong></div>
+    <div class="card-box">
+      <div id="mCardNum" class="card-num">6037-9970-0000-0000</div>
+      <div style="font-size:12px;color:#c4b5fd">به نام: <strong id="mCardOwner">مهدی لایقی</strong></div>
+      <button id="copyBtn" class="btn btn-copy" onclick="copyCard()">📋 کپی شماره کارت</button>
+    </div>
+    <p style="font-size:11px;color:#a78bfa;margin-bottom:10px;line-height:1.6">پس از واریز مبلغ، دکمه سبز زیر را بزنید تا مهر کارت وفاداری ثبت شود و تصویر فیش را برای پشتیبانی ارسال کنید:</p>
+    <button class="btn btn-free" onclick="confirmPayment()">✅ پرداخت کردم و ارسال فیش</button>
+    <button class="btn btn-cancel" onclick="closePayModal()">انصراف</button>
+  </div>
+</div>
+
 <script>
 const tg=window.Telegram.WebApp;tg.expand();
 const adminUsername="savash_ad";
 const channelUsername="Riechvpn";
+const bankCardNumber="6037-9970-0000-0000";
+const bankCardOwner="مهدی لایقی";
+
 let userData=JSON.parse(localStorage.getItem("vpnsavash_user"))||null;
 let tgNumId="";
+let pendingOrder=null;
+
+document.getElementById("mCardNum").innerText=bankCardNumber;
+document.getElementById("mCardOwner").innerText=bankCardOwner;
 
 if(tg.initDataUnsafe&&tg.initDataUnsafe.user){
   const u=tg.initDataUnsafe.user;
@@ -170,29 +198,55 @@ function renderServices(){
   m.classList.add("hidden");
   l.forEach((s,i)=>{
     const d=document.createElement("div");d.className="srv-box";
-    d.innerHTML=`<div class="srv-top"><strong style="color:#e9d5ff;font-size:13px">🔹 ${s.plan}</strong><span style="color:#fbbf24;font-size:11px">تمدید: ${s.renewals||0} بار</span></div><div class="srv-meta">📅 تاریخ: ${s.date} | 💰 ${s.price}</div><button class="btn btn-renew" onclick="renewService(${i})">🔄 تمدید این سرور (+۱ مهر وفاداری)</button>`;
+    d.innerHTML=`<div class="srv-top"><strong style="color:#e9d5ff;font-size:13px">🔹 ${s.plan}</strong><span style="color:#fbbf24;font-size:11px">تمدید: ${s.renewals||0} بار</span></div><div class="srv-meta">📅 تاریخ: ${s.date} | 💰 ${s.price}</div><button class="btn btn-renew" onclick="openPayModal('renew','${s.plan}','${s.price}',${i})">🔄 تمدید این سرور (+۱ مهر وفاداری)</button>`;
     c.appendChild(d);
   });
 }
 
-function buyPlan(p,pr){
-  addStamp();
-  userData.services.unshift({id:Date.now(),plan:p,price:pr,date:new Date().toLocaleDateString("fa-IR"),renewals:0});
-  localStorage.setItem("vpnsavash_user",JSON.stringify(userData));
-  updateStampsUI();renderServices();
-  const idText=userData.identity||("@"+userData.username);
-  openTgLink(`https://t.me/${adminUsername}?text=${encodeURIComponent(`سلام، درخواست خرید سرویس جدید دارم:\n👤 نام: ${userData.name}\n🆔 شناسه: ${idText}\n📦 پلن: ${p}\n💰 مبلغ: ${pr}\n🎁 کارت وفاداری: ${userData.purchases}/5`)}`);
+function openPayModal(type,plan,price,srvIndex){
+  pendingOrder={type,plan,price,srvIndex};
+  document.getElementById("mPlan").innerText=(type==="renew"?"تمدید ":"")+plan;
+  document.getElementById("mPrice").innerText=price;
+  document.getElementById("copyBtn").innerText="📋 کپی شماره کارت";
+  document.getElementById("payModal").classList.remove("hidden");
 }
 
-function renewService(i){
-  const s=userData.services[i];if(!s)return;
+function closePayModal(){
+  document.getElementById("payModal").classList.add("hidden");
+  pendingOrder=null;
+}
+
+function copyCard(){
+  const raw=bankCardNumber.replace(/-/g,"");
+  navigator.clipboard.writeText(raw).then(()=>{
+    document.getElementById("copyBtn").innerText="✅ شماره کارت کپی شد!";
+  }).catch(()=>{
+    alert("شماره کارت: "+raw);
+  });
+}
+
+function confirmPayment(){
+  if(!pendingOrder)return;
+  const o=pendingOrder;
+  closePayModal();
   addStamp();
-  s.renewals=(s.renewals||0)+1;
-  s.date=new Date().toLocaleDateString("fa-IR");
-  localStorage.setItem("vpnsavash_user",JSON.stringify(userData));
-  updateStampsUI();renderServices();
   const idText=userData.identity||("@"+userData.username);
-  openTgLink(`https://t.me/${adminUsername}?text=${encodeURIComponent(`سلام، درخواست تمدید سرویس قبلی را دارم 🔄:\n👤 نام: ${userData.name}\n🆔 شناسه: ${idText}\n📦 سرویس: ${s.plan}\n💰 مبلغ تمدید: ${s.price}\n🔢 دفعات تمدید: ${s.renewals}\n🎁 کارت وفاداری: ${userData.purchases}/5`)}`);
+
+  if(o.type==="new"){
+    userData.services.unshift({id:Date.now(),plan:o.plan,price:o.price,date:new Date().toLocaleDateString("fa-IR"),renewals:0});
+    localStorage.setItem("vpnsavash_user",JSON.stringify(userData));
+    updateStampsUI();renderServices();
+    openTgLink(`https://t.me/${adminUsername}?text=${encodeURIComponent(`سلام، پرداخت کارت‌به‌کارت انجام شد ✅ (ارسال فیش):\n👤 نام: ${userData.name}\n🆔 شناسه: ${idText}\n📦 پلن جدید: ${o.plan}\n💰 مبلغ واریزی: ${o.price}\n🎁 کارت وفاداری: ${userData.purchases}/5`)}`);
+  }else{
+    const s=userData.services[o.srvIndex];
+    if(s){
+      s.renewals=(s.renewals||0)+1;
+      s.date=new Date().toLocaleDateString("fa-IR");
+      localStorage.setItem("vpnsavash_user",JSON.stringify(userData));
+      updateStampsUI();renderServices();
+      openTgLink(`https://t.me/${adminUsername}?text=${encodeURIComponent(`سلام، پرداخت تمدید انجام شد 🔄✅ (ارسال فیش):\n👤 نام: ${userData.name}\n🆔 شناسه: ${idText}\n📦 سرویس: ${s.plan}\n💰 مبلغ واریزی: ${s.price}\n🔢 دفعات تمدید: ${s.renewals}\n🎁 کارت وفاداری: ${userData.purchases}/5`)}`);
+    }
+  }
 }
 
 function claimFreeServer(){
