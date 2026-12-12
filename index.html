@@ -12,7 +12,6 @@ body{background:#090512;color:#f5f3ff;padding:16px;min-height:100vh}
 .header{text-align:center;margin-bottom:18px}
 .header h1{font-size:22px;color:#c084fc;text-shadow:0 0 12px rgba(192,132,252,.4)}
 .card{background:#140c24;border:1px solid #3b1f7a;border-radius:16px;padding:16px;margin-bottom:14px}
-input{width:100%;padding:12px;margin:8px 0 12px;border-radius:10px;border:1px solid #4c2899;background:#0d071a;color:#fff;font-size:14px;outline:none}
 .btn{display:block;width:100%;text-align:center;padding:11px;border-radius:10px;background:linear-gradient(90deg,#7c3aed,#a855f7);color:#fff;font-weight:700;font-size:13px;border:none;cursor:pointer}
 .btn-free{background:linear-gradient(90deg,#059669,#10b981)}
 .btn-renew{background:linear-gradient(90deg,#d97706,#f59e0b);padding:9px;font-size:12px}
@@ -45,15 +44,7 @@ input{width:100%;padding:12px;margin:8px 0 12px;border-radius:10px;border:1px so
 <div class="wrap">
   <div class="header"><h1>⚡ VpnSavash</h1></div>
 
-  <div id="registerSection" class="card">
-    <h3 style="font-size:16px;margin-bottom:6px">ساخت حساب کاربری</h3>
-    <p style="font-size:12px;color:#a78bfa;margin-bottom:10px">مشخصات خود را تایید کنید (در صورت نداشتن آیدی، آیدی عددی ثبت می‌شود):</p>
-    <input type="text" id="fullName" placeholder="نام و نام خانوادگی">
-    <input type="text" id="userName" placeholder="آیدی تلگرام یا آیدی عددی">
-    <button class="btn" onclick="registerUser()">ورود و ساخت حساب</button>
-  </div>
-
-  <div id="shopSection" class="hidden">
+  <div id="shopSection">
     <div class="user-bar">
       <span>👤 <strong id="displayName"></strong> (<span id="displayUser"></span>)</span>
       <span style="color:#10b981">● آنلاین</span>
@@ -132,50 +123,34 @@ const channelUsername="Riechvpn";
 const bankCardNumber="6037-9970-0000-0000";
 const bankCardOwner="مهدی لایقی";
 
-let userData=JSON.parse(localStorage.getItem("vpnsavash_user"))||null;
-let tgNumId="";
 let pendingOrder=null;
-
 document.getElementById("mCardNum").innerText=bankCardNumber;
 document.getElementById("mCardOwner").innerText=bankCardOwner;
 
-if(tg.initDataUnsafe&&tg.initDataUnsafe.user){
-  const u=tg.initDataUnsafe.user;
-  tgNumId=u.id?String(u.id):"";
-  document.getElementById("fullName").value=((u.first_name||"")+" "+(u.last_name||"")).trim();
-  document.getElementById("userName").value=u.username?("@"+u.username):tgNumId;
-}
+const tgUser=(tg.initDataUnsafe&&tg.initDataUnsafe.user)?tg.initDataUnsafe.user:null;
+const storageKey=tgUser&&tgUser.id?("vpnsavash_user_"+tgUser.id):"vpnsavash_user_guest";
 
+let userData=JSON.parse(localStorage.getItem(storageKey))||{purchases:0,services:[]};
+if(!userData.services)userData.services=[];
+
+if(tgUser){
+  userData.name=((tgUser.first_name||"")+" "+(tgUser.last_name||"")).trim()||"کاربر تلگرام";
+  userData.identity=tgUser.username?("@"+tgUser.username):("ID: "+tgUser.id);
+}else{
+  userData.name=userData.name||"کاربر مهمان";
+  userData.identity=userData.identity||"Telegram User";
+}
+localStorage.setItem(storageKey,JSON.stringify(userData));
+
+function saveUserData(){localStorage.setItem(storageKey,JSON.stringify(userData))}
 function toggleCat(l,a){const e=document.getElementById(l),r=document.getElementById(a),h=e.classList.contains("hidden");e.classList.toggle("hidden");r.innerText=h?"▲":"▼"}
 function openTgLink(u){if(tg&&tg.openTelegramLink&&tg.initData)tg.openTelegramLink(u);else window.open(u,"_blank")}
 
-function formatIdentity(val){
-  const v=val.trim();
-  if(/^\d+$/.test(v))return "ID: "+v;
-  return v.startsWith("@")?v:("@"+v);
-}
-
 function initApp(){
-  if(userData){
-    if(!userData.services)userData.services=[];
-    document.getElementById("registerSection").classList.add("hidden");
-    document.getElementById("shopSection").classList.remove("hidden");
-    document.getElementById("displayName").innerText=userData.name;
-    document.getElementById("displayUser").innerText=userData.identity||("@"+userData.username);
-    updateStampsUI();
-    renderServices();
-  }
-}
-
-function registerUser(){
-  const n=document.getElementById("fullName").value.trim();
-  let u=document.getElementById("userName").value.trim();
-  if(!u&&tgNumId)u=tgNumId;
-  if(!n||!u){alert("لطفاً نام و آیدی تلگرام یا آیدی عددی را وارد کنید.");return}
-  const identity=formatIdentity(u);
-  userData={name:n,username:u.replace("@",""),identity:identity,numId:tgNumId,purchases:0,services:[]};
-  localStorage.setItem("vpnsavash_user",JSON.stringify(userData));
-  initApp();
+  document.getElementById("displayName").innerText=userData.name;
+  document.getElementById("displayUser").innerText=userData.identity;
+  updateStampsUI();
+  renderServices();
 }
 
 function addStamp(){if(userData.purchases<5)userData.purchases+=1}
@@ -230,29 +205,27 @@ function confirmPayment(){
   const o=pendingOrder;
   closePayModal();
   addStamp();
-  const idText=userData.identity||("@"+userData.username);
 
   if(o.type==="new"){
     userData.services.unshift({id:Date.now(),plan:o.plan,price:o.price,date:new Date().toLocaleDateString("fa-IR"),renewals:0});
-    localStorage.setItem("vpnsavash_user",JSON.stringify(userData));
+    saveUserData();
     updateStampsUI();renderServices();
-    openTgLink(`https://t.me/${adminUsername}?text=${encodeURIComponent(`سلام، پرداخت کارت‌به‌کارت انجام شد ✅ (ارسال فیش):\n👤 نام: ${userData.name}\n🆔 شناسه: ${idText}\n📦 پلن جدید: ${o.plan}\n💰 مبلغ واریزی: ${o.price}\n🎁 کارت وفاداری: ${userData.purchases}/5`)}`);
+    openTgLink(`https://t.me/${adminUsername}?text=${encodeURIComponent(`سلام، پرداخت کارت‌به‌کارت انجام شد ✅ (ارسال فیش):\n👤 نام: ${userData.name}\n🆔 شناسه: ${userData.identity}\n📦 پلن جدید: ${o.plan}\n💰 مبلغ واریزی: ${o.price}\n🎁 کارت وفاداری: ${userData.purchases}/5`)}`);
   }else{
     const s=userData.services[o.srvIndex];
     if(s){
       s.renewals=(s.renewals||0)+1;
       s.date=new Date().toLocaleDateString("fa-IR");
-      localStorage.setItem("vpnsavash_user",JSON.stringify(userData));
+      saveUserData();
       updateStampsUI();renderServices();
-      openTgLink(`https://t.me/${adminUsername}?text=${encodeURIComponent(`سلام، پرداخت تمدید انجام شد 🔄✅ (ارسال فیش):\n👤 نام: ${userData.name}\n🆔 شناسه: ${idText}\n📦 سرویس: ${s.plan}\n💰 مبلغ واریزی: ${s.price}\n🔢 دفعات تمدید: ${s.renewals}\n🎁 کارت وفاداری: ${userData.purchases}/5`)}`);
+      openTgLink(`https://t.me/${adminUsername}?text=${encodeURIComponent(`سلام، پرداخت تمدید انجام شد 🔄✅ (ارسال فیش):\n👤 نام: ${userData.name}\n🆔 شناسه: ${userData.identity}\n📦 سرویس: ${s.plan}\n💰 مبلغ واریزی: ${s.price}\n🔢 دفعات تمدید: ${s.renewals}\n🎁 کارت وفاداری: ${userData.purchases}/5`)}`);
     }
   }
 }
 
 function claimFreeServer(){
-  const idText=userData.identity||("@"+userData.username);
-  const m=`سلام! کارت وفاداری ۵ خرید من تکمیل شد 🎉\nدرخواست دریافت ۱ سرور رایگان هدیه دارم:\n👤 نام: ${userData.name}\n🆔 شناسه: ${idText}`;
-  userData.purchases=0;localStorage.setItem("vpnsavash_user",JSON.stringify(userData));
+  const m=`سلام! کارت وفاداری ۵ خرید من تکمیل شد 🎉\nدرخواست دریافت ۱ سرور رایگان هدیه دارم:\n👤 نام: ${userData.name}\n🆔 شناسه: ${userData.identity}`;
+  userData.purchases=0;saveUserData();
   updateStampsUI();openTgLink(`https://t.me/${adminUsername}?text=${encodeURIComponent(m)}`);
 }
 
